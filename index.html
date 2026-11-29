@@ -51,6 +51,20 @@ h2 small{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-ser
 .btn{grid-column:2;grid-row:1 / span 2;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap;background:var(--green);color:var(--cream);padding:0 16px;min-height:44px;border-radius:999px;font-size:.9375rem;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .2s var(--ease),transform .15s var(--ease)}
 .btn svg{width:14px;height:14px;flex:none;transition:transform .2s var(--ease)}
 .btn:active{transform:scale(.97)}
+.lede{color:var(--muted);margin:0 0 14px;max-width:60ch}
+.bundles{display:grid;gap:14px}
+.bundle{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.bundle h3{font-family:var(--display);font-weight:400;font-size:1.375rem;margin:0 0 4px}
+.bundle>p{margin:0 0 12px;color:var(--muted);font-size:.9375rem}
+.bundle ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.bundle li{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);font-size:.9375rem}
+.bundle li a{text-decoration:underline;text-decoration-color:var(--line);padding:10px 0}
+.bundle li span,.total strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 14px}
+.total strong{font-size:1.25rem;color:var(--green)}
+.btn.wide{width:100%;justify-content:center}
+.note{font-size:.8125rem;color:var(--muted);margin:10px 0 0}
+@media (min-width:860px){.bundles{grid-template-columns:1fr 1fr}}
 #none{display:none;padding:56px 0;text-align:center;color:var(--muted)}
 #none button{display:block;margin:14px auto 0;font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--green);background:transparent;color:var(--green);cursor:pointer}
 footer{background:var(--green);color:var(--on-green);font-size:.875rem;padding:32px 0 calc(32px + env(safe-area-inset-bottom))}
@@ -79,7 +93,7 @@ footer strong{color:var(--cream);font-weight:600}
 
 <div class="tools">
   <div class="wrap">
-    <input id="q" type="search" placeholder="Search gear, e.g. rangefinder" aria-label="Search gear" autocomplete="off">
+    <input id="q" type="search" placeholder="Search gear, e.g. rain gloves" aria-label="Search gear" autocomplete="off">
     <div class="chips" id="chips" role="group" aria-label="Categories"></div>
   </div>
 </div>
@@ -92,73 +106,141 @@ footer strong{color:var(--cream);font-weight:600}
 <footer>
   <div class="wrap">
     <p><strong>How this site works.</strong> we point you to retailers that sell each product. Some links may be affiliate links, which means we may earn a commission if you buy, at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p>
-    <p>Category photos are illustrative and do not show the exact products listed. Product names and brands belong to their owners. Prices and stock are set by the retailer.</p>
+    <p>Each button opens the exact product page on Amazon UK. Category photos are illustrative and do not show the exact products listed. Product names and brands belong to their owners. Prices and stock are set by the retailer.</p>
     <p>© 2026 Higgs Golf</p>
   </div>
 </footer>
 
 <script>
-// One place to change where "See price" goes. Add an affiliate tag here when the account exists.
+// ===== SHOP SETTINGS (the only lines you need to change) =====
+// Amazon Associates tracking ID. Added to every link. Leave "" to send links with no tag.
 var AFFILIATE_TAG = "higgsgolf-21";
-function buyLink(name){
-  var u = "https://www.amazon.co.uk/s?k=" + encodeURIComponent(name);
-  return AFFILIATE_TAG ? u + "&tag=" + encodeURIComponent(AFFILIATE_TAG) : u;
+// Which season the shop leads with: "auto" (by today's date), "winter", "spring", "summer" or "autumn".
+var SEASON = "winter";
+// Guide prices below were checked on Amazon UK on this date. Amazon sets the real price.
+var PRICES_CHECKED = "29 Nov 2026";
+// =============================================================
+function tagQ(){ return AFFILIATE_TAG ? "?tag=" + encodeURIComponent(AFFILIATE_TAG) : ""; }
+function buyLink(asin){ return "https://www.amazon.co.uk/dp/" + asin + tagQ(); }
+function basketLink(asins){
+  var u = "https://www.amazon.co.uk/gp/aws/cart/add.html?";
+  asins.forEach(function(a,i){ u += "ASIN." + (i+1) + "=" + a + "&Quantity." + (i+1) + "=1&"; });
+  return u + (AFFILIATE_TAG ? "AssociateTag=" + encodeURIComponent(AFFILIATE_TAG) : "");
 }
-// t: "p" premium, "b" best seller
+function season(){
+  if (SEASON !== "auto") return SEASON;
+  var m = new Date().getMonth();
+  return m < 2 || m === 11 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn";
+}
+var SEASONS = {
+  winter:{lead:["Waterproofs & winter","Training aids"], h1:"Golf all <em>winter</em>. Dry hands, warm head.", p:"Waterproofs, rain gloves, beanies, hand warmers and kit to practise at home. Plus ready-made bundles you can add to your basket in one tap."},
+  autumn:{lead:["Waterproofs & winter","Shoes & gloves","Trolleys"], h1:"Ready for <em>wet</em> fairways.", p:"Waterproofs, grippy gloves and shoes that cope with soft ground, plus the best sellers golfers actually buy."},
+  spring:{lead:["Drivers & woods","Irons & wedges","Balls"], h1:"New season, <em>new</em> kit.", p:"The clubs, balls and bags worth upgrading to this year, plus the best sellers golfers actually buy."},
+  summer:{lead:["Balls","Clothing","GPS & rangefinders"], h1:"Long days, <em>low</em> scores.", p:"Balls, polos, caps and the GPS kit for summer rounds, plus the best sellers golfers actually buy."}
+};
+// [category, name, why it's good, "p" premium / "b" best seller, Amazon UK ASIN, guide price in pounds]
 var P = [
- ["Balls","Titleist Pro V1","The tour benchmark: soft feel, high greenside spin.","p"],
- ["Balls","TaylorMade TP5","Five-layer tour ball built for speed and control.","p"],
- ["Balls","Callaway Chrome Tour","Callaway's flagship tour ball.","p"],
- ["Balls","Callaway Supersoft","Soft, straight and easy on the wallet. A club-golfer favourite.","b"],
- ["Balls","Srixon AD333","Long-running UK best seller for everyday rounds.","b"],
- ["Balls","Titleist TruFeel","Titleist's softest ball at an entry price.","b"],
- ["Tees & accessories","Pride Professional wooden tees","The classic wooden tee, sold in bulk bags.","b"],
- ["Tees & accessories","Zero Friction tees","Three-prong plastic tees that last many rounds.","b"],
- ["Tees & accessories","Divot repair tool and ball marker set","Small kit every bag should carry.","b"],
- ["Tees & accessories","Golf club groove cleaning brush","Keeps grooves clean for consistent spin.","b"],
- ["Tees & accessories","Microfibre golf towel with clip","Clips to the bag for clubs and ball.","b"],
- ["Drivers & woods","TaylorMade Qi driver","TaylorMade's forgiving carbon-face driver family.","p"],
- ["Drivers & woods","PING G driver","Known for forgiveness and straight ball flight.","p"],
- ["Drivers & woods","Callaway Paradym driver","Callaway's premium driver line.","p"],
- ["Drivers & woods","Titleist GT driver","Titleist's tour-level driver line.","p"],
- ["Irons & wedges","Titleist T-Series irons","Players' irons through to game-improvement models.","p"],
- ["Irons & wedges","Mizuno Pro irons","Forged irons with a famous soft feel.","p"],
- ["Irons & wedges","Titleist Vokey SM wedges","The most-played wedges on tour.","p"],
- ["Irons & wedges","Cleveland RTX wedges","Trusted wedges at a friendlier price.","b"],
- ["Putters","Scotty Cameron putters","Milled premium putters with a cult following.","p"],
- ["Putters","Odyssey White Hot putters","One of the most popular putter ranges ever made.","b"],
- ["Putters","TaylorMade Spider putters","High-stability mallet putters.","p"],
- ["Bags","Titleist Players 4 stand bag","Lightweight carry bag with a tour look.","p"],
- ["Bags","Sun Mountain stand bag","Carry bags known for comfort and durability.","p"],
- ["Bags","Vessel golf bag","Luxury leather-look bags.","p"],
- ["Bags","Motocaddy cart bag","Made to lock onto a trolley, with plenty of pockets.","b"],
- ["Bags","Big Max waterproof cart bag","Fully waterproof and popular for UK weather.","b"],
- ["Trolleys","Motocaddy M5 GPS electric trolley","Compact-folding electric trolley with built-in GPS.","p"],
- ["Trolleys","PowaKaddy electric trolley","Britain's long-standing electric trolley brand.","p"],
- ["Trolleys","Stewart Golf Q Follow","Remote and follow-me electric trolley.","p"],
- ["Trolleys","Motocaddy Cube push trolley","Simple, compact push trolley.","b"],
- ["Trolleys","Clicgear push trolley","Sturdy three-wheel push trolley.","b"],
- ["GPS & rangefinders","Bushnell Tour V6 rangefinder","Laser rangefinder from the brand most pros use.","p"],
- ["GPS & rangefinders","Garmin Approach S70 golf watch","Premium GPS watch with full-colour course maps.","p"],
- ["GPS & rangefinders","Shot Scope golf GPS watch","GPS plus automatic shot tracking, no subscription.","b"],
- ["GPS & rangefinders","Garmin Approach R10 launch monitor","Portable launch monitor for range and home.","p"],
- ["GPS & rangefinders","Rapsodo MLM2PRO launch monitor","Launch monitor with built-in cameras.","p"],
- ["Training aids","Divot board","Shows your low point and swing path after every swing.","b"],
- ["Training aids","SuperSpeed Golf speed sticks","Weighted sticks for building swing speed.","p"],
- ["Training aids","Golf grip trainer","Moulded grip that teaches correct hand position.","b"],
- ["Training aids","PuttOut putting mat","Roll-up mat for practising at home.","b"],
- ["Training aids","Golf alignment sticks","The cheapest training aid that tour pros still use.","b"],
- ["Shoes & gloves","FootJoy Pro SL golf shoes","Hugely popular spikeless shoe.","b"],
- ["Shoes & gloves","FootJoy Premiere Series golf shoes","Classic leather styling, tour quality.","p"],
- ["Shoes & gloves","adidas Tour360 golf shoes","adidas' flagship stability shoe.","p"],
- ["Shoes & gloves","FootJoy WeatherSof golf glove","Often called the best-selling glove in golf.","b"],
- ["Shoes & gloves","FootJoy StaSof golf glove","Premium cabretta leather glove.","p"],
- ["Clothing","Galvin Green waterproof jacket","Top-end waterproofs built for British golf.","p"],
- ["Clothing","Under Armour golf polo","Stretchy, breathable polos.","b"],
- ["Clothing","Titleist golf cap","The tour cap.","b"],
- ["Clothing","FootJoy golf waterproof trousers","Reliable rain trousers.","b"]
+ ["Waterproofs & winter","Pro-Quip Aqualite waterproof golf jacket","Lightweight, stretchy and fully waterproof. Built for British golf.","p","B0CHWHVGJZ",84.85],
+ ["Waterproofs & winter","Callaway Ace wind-resistant puffer","Warm, packable layer for cold dry days.","b","B09G72GX4W",59.95],
+ ["Waterproofs & winter","Stuburt waterproof golf trousers","Proper waterproof trousers at a club-golfer price.","b","B00NQ28SF8",24.95],
+ ["Waterproofs & winter","Stromberg Weather Tech stretch trousers","Weather-resistant trousers that still look smart.","b","B09FQDSV8Y",49.99],
+ ["Waterproofs & winter","FootJoy RainGrip gloves (pair)","Grip gets better when they're wet. The UK's go-to rain glove.","b","B0DCVZZZKM",25.00],
+ ["Waterproofs & winter","MacWet long mesh golf gloves (pair)","Tour-favourite all-weather gloves, warm and grippy.","p","B00AAUEG28",34.99],
+ ["Waterproofs & winter","FootJoy WinterSof gloves (pair)","Fleece-backed gloves for frosty mornings.","b","B0FD58HMP9",27.00],
+ ["Waterproofs & winter","Callaway thermal mitts (2 pack)","Pull-on mitts to keep hands warm between shots.","b","B00OTHZVGS",36.17],
+ ["Waterproofs & winter","Golf trolley mitts","Fix to the trolley handle so your hands stay warm while you walk.","b","B07ZG12N8H",21.99],
+ ["Waterproofs & winter","Titleist Tour pom pom beanie","The bobble hat you see on the range all winter.","p","B0BJL78435",25.00],
+ ["Waterproofs & winter","Callaway Tour Authentic beanie","Simple, warm, tour-logo beanie.","b","B0FJZW3L1Z",17.00],
+ ["Waterproofs & winter","Callaway winter snood","Neck warmer that won't get in the way of your swing.","b","B076HMW3DD",17.95],
+ ["Waterproofs & winter","Under Armour long-sleeve base layer","Thin, stretchy layer under a polo or jumper.","b","B0874V8THD",17.32],
+ ["Waterproofs & winter","OCOOPA rechargeable hand warmers (2 pack)","USB-rechargeable, one for each pocket. Trending this winter.","b","B0HS43DMBV",18.99],
+ ["Waterproofs & winter","Zippo refillable hand warmer","Up to 12 hours of heat. A classic gift.","b","B013HLGU02",32.85],
+ ["Waterproofs & winter","HotHands hand warmers (40 pairs)","Shake-and-go warmers for every round of the winter.","b","B00FQLL0IO",20.00],
+ ["Waterproofs & winter","ACEIken windproof golf umbrella","Large double-canopy umbrella with over 14,000 reviews.","b","B075MDJ87H",18.99],
+ ["Balls","Titleist Pro V1","The tour benchmark: soft feel, high greenside spin.","p","B0DPN7QZ9R",43.99],
+ ["Balls","TaylorMade TP5","Five-layer tour ball built for speed and control.","p","B0G44V8NLC",47.99],
+ ["Balls","Callaway Chrome Tour","Callaway's flagship tour ball.","p","B0CJJZL9XZ",34.39],
+ ["Balls","Callaway Supersoft","Soft, straight and easy on the wallet. A club-golfer favourite.","b","B0BMGYT38K",19.99],
+ ["Balls","Srixon AD333","Long-running UK best seller for everyday rounds.","b","B0GL8JV4ZZ",16.97],
+ ["Balls","Titleist TruFeel","Titleist's softest ball at an entry price.","b","B0FY3QKQ16",24.95],
+ ["Tees & accessories","Pride Professional wooden tees","The classic wooden tee, sold in bulk bags.","b","B002BTM03I",6.29],
+ ["Tees & accessories","Zero Friction tour tees","Three-prong plastic tees that last many rounds.","b","B005JT0C0A",11.35],
+ ["Tees & accessories","Callaway 4-in-1 divot tool","Pitch-mark repairer with a ball marker built in.","b","B06XGNHD7B",7.95],
+ ["Tees & accessories","Champkey retractable club brush","Keeps grooves clean for consistent spin.","b","B088YTNZRM",7.99],
+ ["Tees & accessories","Callaway trifold golf towel","Clips to the bag for clubs and ball.","b","B00H4OACN0",11.95],
+ ["Drivers & woods","TaylorMade Qi35 Max driver","TaylorMade's most forgiving driver.","p","B0DNRMSBWX",621.94],
+ ["Drivers & woods","Callaway Paradym Ai Smoke Max driver","AI-designed face for speed on off-centre hits.","p","B0CJ4CXG52",533.22],
+ ["Drivers & woods","Titleist GT2 driver","Titleist's tour-level driver line.","p","B0DHWN52PD",580.00],
+ ["Drivers & woods","TaylorMade SIM2 Max driver","Hugely popular forgiving driver at a lower price.","b","B08QSLVZ1N",460.00],
+ ["Irons & wedges","Callaway Apex Ai200 iron","Forged-feel players' distance iron, sold singly.","p","B0D94XH68G",169.20],
+ ["Irons & wedges","Mizuno Pro 24 iron set","Forged irons with a famous soft feel.","p","B0CPN9WPKK",1267.31],
+ ["Irons & wedges","Titleist Vokey SM10 wedge","The most-played wedges on tour.","p","B0D9BX578B",296.00],
+ ["Irons & wedges","Cleveland RTX 6 ZipCore wedge","Trusted wedges at a friendlier price.","b","B0BS53WX8J",107.62],
+ ["Putters","Odyssey White Hot OG putter","One of the most popular putter ranges ever made.","p","B0BP9TBDC2",278.41],
+ ["Putters","TaylorMade Spider #3 putter","High-stability mallet putter.","p","B0CS4QQFQP",336.07],
+ ["Putters","Longridge milled face putter","A solid starter putter for under £25.","b","B000L0OG0E",23.95],
+ ["Bags","Titleist Players S4 stand bag","Lightweight carry bag with a tour look.","p","B0FKCT3KTZ",179.99],
+ ["Bags","Sun Mountain Eclipse 3.5 stand bag","Carry bag known for comfort and durability.","p","B0DSGLJ55X",189.00],
+ ["Bags","Callaway Capital stand bag","Well-reviewed carry bag at a fair price.","b","B07NJQVXD8",101.73],
+ ["Bags","TaylorMade Pro 6.0 cart bag","Made to sit on a trolley, with plenty of pockets.","b","B07928934J",135.99],
+ ["Bags","Big Max Aqua Hybrid 4 bag","Fully waterproof. Popular for UK weather.","b","B0DPR4999N",261.95],
+ ["Trolleys","PowaKaddy CT12 GPS electric trolley","Compact-folding electric trolley with built-in GPS.","p","B0F3DQQZLF",1178.00],
+ ["Trolleys","PowaKaddy FX1 electric trolley","Britain's long-standing electric trolley brand.","p","B0F3DYJ142",465.00],
+ ["Trolleys","Stewart Golf Q Follow","Remote and follow-me electric trolley.","p","B0H8D6D6V5",1599.00],
+ ["Trolleys","Motocaddy Cube 3.0 push trolley","Simple, compact push trolley.","b","B07ZQPWW3N",129.00],
+ ["Trolleys","Clicgear 8.0+ push trolley","Sturdy three-wheel push trolley.","b","B07SPH5B5Y",237.14],
+ ["GPS & rangefinders","Bushnell Tour V6 Shift rangefinder","Laser rangefinder from the brand most pros use.","p","B0C4TNKZFG",432.96],
+ ["GPS & rangefinders","Garmin Approach S60 golf watch","GPS watch with full-colour course maps.","p","B07237NH19",253.00],
+ ["GPS & rangefinders","Shot Scope V5 GPS watch","GPS plus automatic shot tracking, no subscription.","b","B0CYT7RJ54",199.99],
+ ["GPS & rangefinders","Garmin Approach R10 launch monitor","Portable launch monitor for range and home.","p","B095QX1FSR",429.00],
+ ["GPS & rangefinders","Rapsodo MLM2PRO launch monitor","Launch monitor with built-in cameras.","p","B0BTPZMCSF",399.00],
+ ["Training aids","Golf hitting mat 5x4ft","Thick dual-turf mat for winter practice in the garden or garage.","b","B0F6234ZPG",71.39],
+ ["Training aids","Golf practice net with mat","Hit full shots at home when the course is shut.","b","B0FB311HC9",35.99],
+ ["Training aids","Divot Board","Shows your low point and swing path after every swing.","b","B09JGSX9SC",92.77],
+ ["Training aids","SuperSpeed Golf speed sticks","Weighted sticks for building swing speed.","p","B073SZXD2Q",139.98],
+ ["Training aids","SKLZ golf grip trainer","Moulded grip that teaches correct hand position.","b","B015N2NX3A",14.99],
+ ["Training aids","PuttOut Pro putting mat","Roll-up mat for practising at home.","b","B0777137V2",47.99],
+ ["Training aids","Longridge Tour Rodz alignment sticks","The cheapest training aid that tour pros still use.","b","B007H3WSRG",9.99],
+ ["Shoes & gloves","FootJoy Pro SL golf shoes","Hugely popular spikeless shoe.","b","B0FFF14RMN",160.00],
+ ["Shoes & gloves","FootJoy Premiere Series Field shoes","Classic leather styling, tour quality.","p","B0BXFQXQ1S",163.17],
+ ["Shoes & gloves","adidas Tour360 24 golf shoes","adidas' flagship stability shoe.","p","B0C93HJSNF",93.90],
+ ["Shoes & gloves","FootJoy WeatherSof glove (2 pack)","Often called the best-selling glove in golf.","b","B0CQPGS5X9",22.43],
+ ["Shoes & gloves","FootJoy StaSof golf glove","Premium cabretta leather glove.","p","B0C53Q61WM",23.40],
+ ["Clothing","Under Armour Tech polo","Stretchy, quick-dry polo with 48,000+ reviews.","b","B01GH5GM5S",17.50],
+ ["Clothing","Under Armour Tech 1/2 zip","The mid-layer you see at every club.","b","B0785VSQRJ",23.35],
+ ["Clothing","Titleist Tour Performance cap","The tour cap.","b","B0DSGKKB6K",25.00]
 ];
-var cats = ["All","Premium","Best sellers"].concat(P.map(function(p){return p[0]}).filter(function(c,i,a){return a.indexOf(c)===i}));
+// Bundles: name, line, seasons that show it ("all" = always), ASINs in the bundle.
+var BUNDLES = [
+ ["The Winter Collection","Head-to-toe for wet, cold rounds: waterproof jacket and trousers, rain gloves, a bobble hat and rechargeable hand warmers.",["winter","autumn"],["B0CHWHVGJZ","B00NQ28SF8","B0DCVZZZKM","B0BJL78435","B0HS43DMBV"]],
+ ["Winter warm-up kit","The cheap way to stay out all winter: rain gloves, beanie, snood and hand warmers.",["winter","autumn"],["B0DCVZZZKM","B0FJZW3L1Z","B076HMW3DD","B00FQLL0IO"]],
+ ["Practise at home","Course shut? Keep your swing going in the garden: hitting mat, net, putting mat and alignment sticks.",["winter","autumn"],["B0F6234ZPG","B0FB311HC9","B0777137V2","B007H3WSRG"]],
+ ["Stocking fillers for golfers","Four gifts every golfer uses: soft balls, tees, a towel and a club brush.",["winter"],["B0BMGYT38K","B002BTM03I","B00H4OACN0","B088YTNZRM"]],
+ ["New season tune-up","Fresh balls, gloves, tees and a groove brush for the first round of the year.",["spring"],["B0DPN7QZ9R","B0CQPGS5X9","B002BTM03I","B088YTNZRM"]],
+ ["Summer round essentials","Polo, cap, a GPS watch and a box of tour balls.",["summer"],["B01GH5GM5S","B0DSGKKB6K","B0CYT7RJ54","B0DPN7QZ9R"]]
+];
+var BY = {}; P.forEach(function(p){ BY[p[4]] = p; });
+var S = season(), cfg = SEASONS[S] || SEASONS.winter;
+document.querySelector(".hero h1").innerHTML = cfg.h1;
+document.querySelector(".hero p").textContent = cfg.p;
+function gbp(n){ return "£" + n.toFixed(2); }
+function drawBundles(){
+  var h = "", show = BUNDLES.filter(function(b){ return b[2].indexOf(S) >= 0 || b[2].indexOf("all") >= 0; });
+  if (!show.length) return "";
+  h += "<section id='bundles'><h2>Bundles <small>" + show.length + "</small></h2><p class='lede'>The green button puts the whole bundle in your Amazon basket in one tap. Or open each item on its own.</p><div class='bundles'>";
+  show.forEach(function(b){
+    var tot = 0, items = "";
+    b[3].forEach(function(a){ var p = BY[a]; tot += p[5];
+      items += "<li><a rel='sponsored noopener' target='_blank' href='" + buyLink(a) + "'>" + esc(p[1]) + "</a><span>" + gbp(p[5]) + "</span></li>"; });
+    h += "<article class='bundle'><h3>" + esc(b[0]) + "</h3><p>" + esc(b[1]) + "</p><ul>" + items + "</ul>" +
+      "<div class='total'><span>Bundle total</span><strong>" + gbp(tot) + "</strong></div>" +
+      "<a class='btn wide' rel='sponsored noopener' target='_blank' href='" + basketLink(b[3]) + "'>Add all " + b[3].length + " to Amazon basket" + ARROW + "</a></article>";
+  });
+  return h + "</div><p class='note'>Guide prices from Amazon UK on " + PRICES_CHECKED + ". Amazon shows today's price in your basket.</p></section>";
+}
+var cats = P.map(function(p){return p[0]}).filter(function(c,i,a){return a.indexOf(c)===i});
+cats.sort(function(x,y){var i=cfg.lead.indexOf(x),j=cfg.lead.indexOf(y);return (i<0?99:i)-(j<0?99:j)});
+cats = ["All","Premium","Best sellers"].concat(cats);
 var cur = "All", chips = document.getElementById("chips"), list = document.getElementById("list"), q = document.getElementById("q");
 function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 cats.forEach(function(c){
@@ -167,7 +249,7 @@ cats.forEach(function(c){
   b.onclick = function(){cur = c; [].forEach.call(chips.children,function(x){x.setAttribute("aria-pressed", x === b)}); draw()};
   chips.appendChild(b);
 });
-var IMG = {"Balls":["balls","Golf balls, tees and a pitch mark tool on green felt"],"Tees & accessories":["tees","Wooden tees, a ball marker and a pitch mark tool"],"Drivers & woods":["drivers","A driver head beside a teed-up ball"],"Irons & wedges":["irons","A row of forged iron heads"],"Putters":["putters","A blade putter beside a ball on a putting green"],"Bags":["bags","A green leather stand bag in a locker room"],"Trolleys":["trolleys","An electric trolley carrying a golf bag by the course"],"GPS & rangefinders":["gps","A laser rangefinder and a golf watch"],"Training aids":["training","Alignment sticks and a putting mat at home"],"Shoes & gloves":["shoes","White golf shoes and a glove on a bench"],"Clothing":["clothing","A folded polo, cap and waterproof jacket"]};
+var IMG = {"Waterproofs & winter":["clothing","A folded polo, cap and waterproof jacket"],"Balls":["balls","Golf balls, tees and a pitch mark tool on green felt"],"Tees & accessories":["tees","Wooden tees, a ball marker and a pitch mark tool"],"Drivers & woods":["drivers","A driver head beside a teed-up ball"],"Irons & wedges":["irons","A row of forged iron heads"],"Putters":["putters","A blade putter beside a ball on a putting green"],"Bags":["bags","A green leather stand bag in a locker room"],"Trolleys":["trolleys","An electric trolley carrying a golf bag by the course"],"GPS & rangefinders":["gps","A laser rangefinder and a golf watch"],"Training aids":["training","Alignment sticks and a putting mat at home"],"Shoes & gloves":["shoes","White golf shoes and a glove on a bench"],"Clothing":["clothing","A folded polo, cap and waterproof jacket"]};
 var ARROW = "<svg viewBox='0 0 14 14' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 10l6-6M5 4h5v5'/></svg>";
 function draw(){
   var term = q.value.trim().toLowerCase(), groups = {}, order = [];
@@ -179,14 +261,15 @@ function draw(){
     if (!groups[p[0]]) { groups[p[0]] = []; order.push(p[0]); }
     groups[p[0]].push(p);
   });
-  var h = "";
+  order.sort(function(x,y){return cats.indexOf(x)-cats.indexOf(y)});
+  var h = (cur === "All" && !term) ? drawBundles() : "";
   order.forEach(function(c){
     h += "<section><h2>" + esc(c) + " <small>" + groups[c].length + "</small></h2>" + (IMG[c] ? "<img class='shot' src='assets/img/" + IMG[c][0] + ".webp' alt='" + esc(IMG[c][1]) + "' width='1376' height='768' loading='lazy' decoding='async'>" : "") + "<ul class='rows'>";
     groups[c].forEach(function(p){
       h += "<li class='row'><h3>" + esc(p[1]) +
         (p[3] === "p" ? " <span class='tag p'>Premium</span>" : " <span class='tag'>Best seller</span>") + "</h3>" +
         "<p>" + esc(p[2]) + "</p>" +
-        "<a class='btn' rel='sponsored noopener' target='_blank' href='" + buyLink(p[1]) + "' aria-label='See price for " + esc(p[1]) + " (opens Amazon UK)'>See price" + ARROW + "</a></li>";
+        "<a class='btn' rel='sponsored noopener' target='_blank' href='" + buyLink(p[4]) + "' aria-label='See price for " + esc(p[1]) + " (opens Amazon UK)'>See price" + ARROW + "</a></li>";
     });
     h += "</ul></section>";
   });
