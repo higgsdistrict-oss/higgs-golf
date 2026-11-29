@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Higgs Golf · The good stuff, from tees to trolleys</title>
+<meta name="description" content="Hand-picked golf gear: premium balls, clubs, bags, electric trolleys, rangefinders and training aids, plus the best sellers golfers actually buy.">
+<meta name="theme-color" content="#0f2a1d">
+<style>
+:root{--green:#0f2a1d;--green2:#173b2a;--cream:#f6f1e7;--gold:#c8a45a;--ink:#16211b;--muted:#5d6b62;--card:#fffdf8;--line:#e4dccb}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
+a{color:inherit}
+header{background:var(--green);color:var(--cream);padding:calc(18px + env(safe-area-inset-top)) 20px 34px}
+.bar{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto}
+.logo{font-family:Georgia,"Times New Roman",serif;font-size:22px;letter-spacing:.5px}
+.logo b{color:var(--gold);font-weight:normal}
+.hero{max-width:1100px;margin:34px auto 0}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:clamp(30px,7vw,54px);line-height:1.08;margin:0 0 12px}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero p{max-width:560px;margin:0;color:#d9d3c4;font-size:17px}
+.tools{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:1px solid var(--line);padding:12px 0 10px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+#q{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 20px 2px;margin:0 -20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font-size:14px;padding:9px 14px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chip[aria-pressed=true]{background:var(--green);color:var(--cream);border-color:var(--green)}
+main{padding:22px 0 50px}
+h2{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:26px;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column}
+.tile{height:92px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--green2));color:var(--gold);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:15px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.tag{font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#efe7d6;color:#6b5a2e}
+.tag.p{background:var(--green);color:var(--gold)}
+.card h3{font-size:17px;margin:2px 0 4px}
+.card p{font-size:14px;color:var(--muted);margin:0 0 14px;flex:1}
+.btn{display:block;text-align:center;text-decoration:none;background:var(--green);color:var(--cream);padding:12px;border-radius:12px;font-size:15px;min-height:44px}
+.btn:active{opacity:.85}
+#none{display:none;color:var(--muted);padding:30px 0}
+footer{background:var(--green);color:#cfc8b8;font-size:13px;padding:26px 20px calc(26px + env(safe-area-inset-bottom))}
+footer .wrap{padding:0}
+footer p{margin:0 0 8px;max-width:760px}
+@media (hover:hover){.btn:hover{background:var(--green2)}.chip:hover{border-color:var(--green)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><div class="logo">Higgs <b>Golf</b></div></div>
+  <div class="hero">
+    <h1>The good stuff, from <em>tees</em> to <em>trolleys</em>.</h1>
+    <p>Premium golf gear and the best sellers golfers actually buy, picked and sorted so you don't have to dig.</p>
+  </div>
+</header>
+
+<div class="tools">
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Search gear, e.g. rangefinder" aria-label="Search gear" autocomplete="off">
+    <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="list"></div>
+  <p id="none">Nothing matches that yet. Try another word.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>How this site works:</strong> we point you to retailers that sell each product. Some links may be affiliate links, which means we may earn a commission if you buy, at no extra cost to you.</p>
+    <p>Product names and brands belong to their owners. Prices and stock are set by the retailer.</p>
+    <p>© 2026 Higgs Golf</p>
+  </div>
+</footer>
+
+<script>
+// One place to change where "See price" goes. Add an affiliate tag here when the account exists.
+var AFFILIATE_TAG = "";
+function buyLink(name){
+  var u = "https://www.amazon.co.uk/s?k=" + encodeURIComponent(name);
+  return AFFILIATE_TAG ? u + "&tag=" + encodeURIComponent(AFFILIATE_TAG) : u;
+}
+// t: "p" premium, "b" best seller
+var P = [
+ ["Balls","Titleist Pro V1","The tour benchmark: soft feel, high greenside spin.","p"],
+ ["Balls","TaylorMade TP5","Five-layer tour ball built for speed and control.","p"],
+ ["Balls","Callaway Chrome Tour","Callaway's flagship tour ball.","p"],
+ ["Balls","Callaway Supersoft","Soft, straight and easy on the wallet. A club-golfer favourite.","b"],
+ ["Balls","Srixon AD333","Long-running UK best seller for everyday rounds.","b"],
+ ["Balls","Titleist TruFeel","Titleist's softest ball at an entry price.","b"],
+ ["Tees & accessories","Pride Professional wooden tees","The classic wooden tee, sold in bulk bags.","b"],
+ ["Tees & accessories","Zero Friction tees","Three-prong plastic tees that last many rounds.","b"],
+ ["Tees & accessories","Divot repair tool and ball marker set","Small kit every bag should carry.","b"],
+ ["Tees & accessories","Golf club groove cleaning brush","Keeps grooves clean for consistent spin.","b"],
+ ["Tees & accessories","Microfibre golf towel with clip","Clips to the bag for clubs and ball.","b"],
+ ["Drivers & woods","TaylorMade Qi driver","TaylorMade's forgiving carbon-face driver family.","p"],
+ ["Drivers & woods","PING G driver","Known for forgiveness and straight ball flight.","p"],
+ ["Drivers & woods","Callaway Paradym driver","Callaway's premium driver line.","p"],
+ ["Drivers & woods","Titleist GT driver","Titleist's tour-level driver line.","p"],
+ ["Irons & wedges","Titleist T-Series irons","Players' irons through to game-improvement models.","p"],
+ ["Irons & wedges","Mizuno Pro irons","Forged irons with a famous soft feel.","p"],
+ ["Irons & wedges","Titleist Vokey SM wedges","The most-played wedges on tour.","p"],
+ ["Irons & wedges","Cleveland RTX wedges","Trusted wedges at a friendlier price.","b"],
+ ["Putters","Scotty Cameron putters","Milled premium putters with a cult following.","p"],
+ ["Putters","Odyssey White Hot putters","One of the most popular putter ranges ever made.","b"],
+ ["Putters","TaylorMade Spider putters","High-stability mallet putters.","p"],
+ ["Bags","Titleist Players 4 stand bag","Lightweight carry bag with a tour look.","p"],
+ ["Bags","Sun Mountain stand bag","Carry bags known for comfort and durability.","p"],
+ ["Bags","Vessel golf bag","Luxury leather-look bags.","p"],
+ ["Bags","Motocaddy cart bag","Made to lock onto a trolley, with plenty of pockets.","b"],
+ ["Bags","Big Max waterproof cart bag","Fully waterproof and popular for UK weather.","b"],
+ ["Trolleys","Motocaddy M5 GPS electric trolley","Compact-folding electric trolley with built-in GPS.","p"],
+ ["Trolleys","PowaKaddy electric trolley","Britain's long-standing electric trolley brand.","p"],
+ ["Trolleys","Stewart Golf Q Follow","Remote and follow-me electric trolley.","p"],
+ ["Trolleys","Motocaddy Cube push trolley","Simple, compact push trolley.","b"],
+ ["Trolleys","Clicgear push trolley","Sturdy three-wheel push trolley.","b"],
+ ["GPS & rangefinders","Bushnell Tour V6 rangefinder","Laser rangefinder from the brand most pros use.","p"],
+ ["GPS & rangefinders","Garmin Approach S70 golf watch","Premium GPS watch with full-colour course maps.","p"],
+ ["GPS & rangefinders","Shot Scope golf GPS watch","GPS plus automatic shot tracking, no subscription.","b"],
+ ["GPS & rangefinders","Garmin Approach R10 launch monitor","Portable launch monitor for range and home.","p"],
+ ["GPS & rangefinders","Rapsodo MLM2PRO launch monitor","Launch monitor with built-in cameras.","p"],
+ ["Training aids","Divot board","Shows your low point and swing path after every swing.","b"],
+ ["Training aids","SuperSpeed Golf speed sticks","Weighted sticks for building swing speed.","p"],
+ ["Training aids","Golf grip trainer","Moulded grip that teaches correct hand position.","b"],
+ ["Training aids","PuttOut putting mat","Roll-up mat for practising at home.","b"],
+ ["Training aids","Golf alignment sticks","The cheapest training aid that tour pros still use.","b"],
+ ["Shoes & gloves","FootJoy Pro SL golf shoes","Hugely popular spikeless shoe.","b"],
+ ["Shoes & gloves","FootJoy Premiere Series golf shoes","Classic leather styling, tour quality.","p"],
+ ["Shoes & gloves","adidas Tour360 golf shoes","adidas' flagship stability shoe.","p"],
+ ["Shoes & gloves","FootJoy WeatherSof golf glove","Often called the best-selling glove in golf.","b"],
+ ["Shoes & gloves","FootJoy StaSof golf glove","Premium cabretta leather glove.","p"],
+ ["Clothing","Galvin Green waterproof jacket","Top-end waterproofs built for British golf.","p"],
+ ["Clothing","Under Armour golf polo","Stretchy, breathable polos.","b"],
+ ["Clothing","Titleist golf cap","The tour cap.","b"],
+ ["Clothing","FootJoy golf waterproof trousers","Reliable rain trousers.","b"]
+];
+var cats = ["All","Premium","Best sellers"].concat(P.map(function(p){return p[0]}).filter(function(c,i,a){return a.indexOf(c)===i}));
+var cur = "All", chips = document.getElementById("chips"), list = document.getElementById("list"), q = document.getElementById("q");
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+cats.forEach(function(c){
+  var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.textContent = c;
+  b.setAttribute("aria-pressed", c === cur);
+  b.onclick = function(){cur = c; [].forEach.call(chips.children,function(x){x.setAttribute("aria-pressed", x === b)}); draw()};
+  chips.appendChild(b);
+});
+function draw(){
+  var term = q.value.trim().toLowerCase(), groups = {}, order = [];
+  P.forEach(function(p){
+    if (cur === "Premium" && p[3] !== "p") return;
+    if (cur === "Best sellers" && p[3] !== "b") return;
+    if (cur !== "All" && cur !== "Premium" && cur !== "Best sellers" && p[0] !== cur) return;
+    if (term && (p[0] + " " + p[1] + " " + p[2]).toLowerCase().indexOf(term) < 0) return;
+    if (!groups[p[0]]) { groups[p[0]] = []; order.push(p[0]); }
+    groups[p[0]].push(p);
+  });
+  var h = "";
+  order.forEach(function(c){
+    h += "<h2>" + esc(c) + "</h2><div class='grid'>";
+    groups[c].forEach(function(p){
+      h += "<article class='card'><div class='tile'>" + esc(c.split(" ")[0]) + "</div><div class='tags'>" +
+        (p[3] === "p" ? "<span class='tag p'>Premium</span>" : "<span class='tag'>Best seller</span>") + "</div>" +
+        "<h3>" + esc(p[1]) + "</h3><p>" + esc(p[2]) + "</p>" +
+        "<a class='btn' rel='sponsored noopener' target='_blank' href='" + buyLink(p[1]) + "'>See price</a></article>";
+    });
+    h += "</div>";
+  });
+  list.innerHTML = h;
+  document.getElementById("none").style.display = order.length ? "none" : "block";
+}
+q.addEventListener("input", draw);
+draw();
+</script>
+</body>
+</html>
