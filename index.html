@@ -6,6 +6,7 @@
 <title>Higgs Golf · The good stuff, from tees to trolleys</title>
 <meta name="description" content="Hand-picked golf gear: premium balls, clubs, bags, electric trolleys, rangefinders and training aids, plus the best sellers golfers actually buy.">
 <meta name="theme-color" content="#0f2a1d">
+<link rel="canonical" href="https://higgsdistrict-oss.github.io/higgs-golf/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f2a1d'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c8a45a'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/bodoni-moda-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -67,6 +68,10 @@ h2 small{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-ser
 @media (min-width:860px){.bundles{grid-template-columns:1fr 1fr}}
 #none{display:none;padding:56px 0;text-align:center;color:var(--muted)}
 #none button{display:block;margin:14px auto 0;font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--green);background:transparent;color:var(--green);cursor:pointer}
+.guides{display:flex;gap:8px;overflow-x:auto;margin:22px -20px 0;padding:0 20px;scrollbar-width:none}
+.guides::-webkit-scrollbar{display:none}
+.guides a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;border:1px solid var(--gold);color:var(--cream);text-decoration:none;font-size:.875rem}
+.guides a.hot{background:var(--gold);color:var(--green);font-weight:600}
 footer{background:var(--green);color:var(--on-green);font-size:.875rem;padding:32px 0 calc(32px + env(safe-area-inset-bottom))}
 footer p{margin:0 0 10px;max-width:70ch}
 footer strong{color:var(--cream);font-weight:600}
@@ -88,6 +93,13 @@ footer strong{color:var(--cream);font-weight:600}
     <h1>The good stuff, from <em>tees</em> to <em>trolleys</em>.</h1>
     <p>Premium golf gear and the best sellers golfers actually buy, picked and sorted so you don't have to dig.</p>
   </div>
+  <nav class="guides" aria-label="Gift guides">
+    <a class="hot" href="cyber-monday-golf-deals/">Cyber Monday deals</a>
+    <a href="christmas-gifts-for-golfers/">Christmas gifts for golfers</a>
+    <a href="golf-gifts-under-50/">Gifts under £50</a>
+    <a href="golf-stocking-fillers/">Stocking fillers</a>
+    <a href="best-golf-gadgets-2026/">Best gadgets 2026</a>
+  </nav>
   </div>
 </header>
 
@@ -279,6 +291,7 @@ function draw(){
 document.getElementById("reset").onclick = function(){ q.value = ""; chips.firstChild.click(); q.focus(); };
 q.addEventListener("input", draw);
 draw();
+if (new Date() > new Date("2026-12-02T00:00:00Z")) { var g = document.querySelector(".guides"), cm = g.firstElementChild; cm.classList.remove("hot"); g.appendChild(cm); g.firstElementChild.classList.add("hot"); }
 </script>
 </body>
 </html>
