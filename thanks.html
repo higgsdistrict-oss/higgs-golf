@@ -121,6 +121,25 @@ footer strong{color:var(--cream);font-weight:600}
 .doc p,.doc li{max-width:66ch;text-wrap:pretty}
 .doc ul{padding-left:20px}
 footer a{color:var(--cream)}
+
+.topbar{background:var(--green2);color:var(--cream);font-size:.8125rem;line-height:1.35;text-align:center;padding:8px 16px}
+.topbar p{margin:0;max-width:1100px;margin-inline:auto;text-wrap:balance}.topbar span{color:var(--gold);padding:0 4px}
+.trust{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trust li{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.75rem;line-height:1.35;color:var(--muted)}
+.trust svg{width:20px;height:20px;flex:none;color:var(--gold-ink);margin-top:1px}
+.trust b{display:block;color:var(--ink);font-size:.875rem;font-weight:600;margin-bottom:2px}
+.trust.dark li{background:rgba(255,255,255,.05);border-color:rgba(200,164,90,.28);color:var(--on-green)}
+.trust.dark b{color:var(--cream)}.trust.dark svg{color:var(--gold)}
+.faq{margin:48px 0 8px;scroll-margin-top:140px}.faq h2{font-family:var(--display);font-weight:400;font-size:1.75rem;letter-spacing:-.01em;line-height:1.15;margin:0 0 12px}
+.faq details{border-top:1px solid var(--line)}.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;padding:6px 0;cursor:pointer;font-weight:600;font-size:.9375rem;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary svg{width:18px;height:18px;flex:none;color:var(--gold-ink);transition:transform .25s var(--ease)}
+.faq details[open] summary svg{transform:rotate(180deg)}
+.faq details p{margin:0 0 16px;max-width:62ch;color:var(--muted);font-size:.9375rem}
+.faq a{color:var(--green2)}
+@media (min-width:760px){.trust{grid-template-columns:repeat(4,1fr)}}
+@media (hover:hover){.faq summary:hover{color:var(--green2)}}
 </style>
 <script data-goatcounter="https://higgsgolf.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <meta name="robots" content="noindex"></head>
