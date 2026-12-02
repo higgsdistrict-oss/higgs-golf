@@ -43,12 +43,18 @@ h2{font-family:var(--display);font-weight:400;font-size:1.75rem;letter-spacing:-
 h2 small{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .shot{display:block;width:100%;height:auto;aspect-ratio:16/7;object-fit:cover;border-radius:14px;margin:12px 0 4px;background:var(--green)}
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:4px 14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.row{position:relative}
+.row .name{text-decoration:none}
+.row .name::after{content:"";position:absolute;inset:0}
+.row:active .btn{transform:scale(.97)}
 .row h3{font-size:1.0625rem;font-weight:600;line-height:1.3;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.row p{grid-column:1;font-size:.9375rem;color:var(--muted);margin:0;max-width:60ch}
+.row .th{grid-column:1;grid-row:1 / span 2;width:64px;height:64px;border-radius:12px;background:#fff;border:1px solid var(--line);object-fit:contain;padding:5px;display:block}
+.row h3,.row p{grid-column:2}
+.row p{font-size:.9375rem;color:var(--muted);margin:0;max-width:60ch}
 .tag{font-size:.6875rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--gold-ink);white-space:nowrap}
 .tag.p{background:var(--green);border-color:var(--green);color:var(--gold)}
-.btn{grid-column:2;grid-row:1 / span 2;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap;background:var(--green);color:var(--cream);padding:0 16px;min-height:44px;border-radius:999px;font-size:.9375rem;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .2s var(--ease),transform .15s var(--ease)}
+.btn{grid-column:3;grid-row:1 / span 2;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap;background:var(--green);color:var(--cream);padding:0 16px;min-height:44px;border-radius:999px;font-size:.9375rem;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .2s var(--ease),transform .15s var(--ease)}
 .btn svg{width:14px;height:14px;flex:none;transition:transform .2s var(--ease)}
 .btn:active{transform:scale(.97)}
 .lede{color:var(--muted);margin:0 0 14px;max-width:60ch}
@@ -75,7 +81,7 @@ footer strong{color:var(--cream);font-weight:600}
   .row{border-top:1px solid var(--line);border-bottom:0}
   header{padding-bottom:64px}.hero{margin-top:64px}
 }
-@media (hover:hover){.btn:hover{background:var(--green2)}.btn:hover svg{transform:translate(2px,-2px)}.chip:hover{border-color:var(--green2)}#none button:hover{background:var(--green);color:var(--cream)}}
+@media (hover:hover){.row:hover .name{text-decoration:underline;text-decoration-color:var(--gold)}.row:hover .btn{background:var(--green2)}.btn:hover{background:var(--green2)}.btn:hover svg{transform:translate(2px,-2px)}.chip:hover{border-color:var(--green2)}#none button:hover{background:var(--green);color:var(--cream)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -105,8 +111,8 @@ footer strong{color:var(--cream);font-weight:600}
 
 <footer>
   <div class="wrap">
-    <p><strong>How this site works.</strong> we point you to retailers that sell each product. Some links may be affiliate links, which means we may earn a commission if you buy, at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p>
-    <p>Each button opens the exact product page on Amazon UK. Category photos are illustrative and do not show the exact products listed. Product names and brands belong to their owners. Prices and stock are set by the retailer.</p>
+    <p><strong>How this site works.</strong> We point you to retailers that sell each product. Links to Amazon are affiliate links: we may earn a commission if you buy, at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p>
+    <p>Tap any product for photos, specs and our take, then check today's price on Amazon UK. Category photos are illustrative and do not show the exact products listed. Product names and brands belong to their owners. Prices and stock are set by the retailer.</p>
     <p>© 2026 Higgs Golf</p>
   </div>
 </footer>
@@ -121,6 +127,8 @@ var SEASON = "winter";
 var PRICES_CHECKED = "29 Nov 2026";
 // =============================================================
 function tagQ(){ return AFFILIATE_TAG ? "?tag=" + encodeURIComponent(AFFILIATE_TAG) : ""; }
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); }
+function pageLink(name){ return "p/" + slug(name) + ".html"; }
 function buyLink(asin){ return "https://www.amazon.co.uk/dp/" + asin + tagQ(); }
 function basketLink(asins){
   var u = "https://www.amazon.co.uk/gp/aws/cart/add.html?";
@@ -219,11 +227,14 @@ var BUNDLES = [
  ["New season tune-up","Fresh balls, gloves, tees and a groove brush for the first round of the year.",["spring"],["B0DPN7QZ9R","B0CQPGS5X9","B002BTM03I","B088YTNZRM"]],
  ["Summer round essentials","Polo, cap, a GPS watch and a box of tour balls.",["summer"],["B01GH5GM5S","B0DSGKKB6K","B0CYT7RJ54","B0DPN7QZ9R"]]
 ];
+// THUMBS (written by products/build_pages.py)
+var THUMB = {"B0CHWHVGJZ":"https://m.media-amazon.com/images/I/51HScBNML%2BL._AC_SL200_.jpg","B09G72GX4W":"https://m.media-amazon.com/images/I/51CQzhyvMML._AC_SL200_.jpg","B00NQ28SF8":"https://m.media-amazon.com/images/I/618FJaWWi3L._AC_SL200_.jpg","B09FQDSV8Y":"https://m.media-amazon.com/images/I/51rX4Sb3-cL._AC_SL200_.jpg","B0DCVZZZKM":"https://m.media-amazon.com/images/I/71IxxTE27EL._AC_SL200_.jpg","B00AAUEG28":"https://m.media-amazon.com/images/I/81HuUQAWM3S._AC_SL200_.jpg","B0FD58HMP9":"https://m.media-amazon.com/images/I/81N3i1r5NzL._AC_SL200_.jpg","B00OTHZVGS":"https://m.media-amazon.com/images/I/51YH9WCNRQL._AC_SL200_.jpg","B07ZG12N8H":"https://m.media-amazon.com/images/I/71XiDzDOnSL._AC_SL200_.jpg","B0BJL78435":"https://m.media-amazon.com/images/I/81U5t3l5HXL._AC_SL200_.jpg","B0FJZW3L1Z":"https://m.media-amazon.com/images/I/71bz4y6-UEL._AC_SL200_.jpg","B076HMW3DD":"https://m.media-amazon.com/images/I/61e02mplLTL._AC_SL200_.jpg","B0874V8THD":"https://m.media-amazon.com/images/I/51BcAOQs%2BPL._AC_SL200_.jpg","B0HS43DMBV":"https://m.media-amazon.com/images/I/61k9fLT0FYL._AC_SL200_.jpg","B013HLGU02":"https://m.media-amazon.com/images/I/51VPCap2s5L._AC_SL200_.jpg","B00FQLL0IO":"https://m.media-amazon.com/images/I/817DESZk3iL._AC_SL200_.jpg","B075MDJ87H":"https://m.media-amazon.com/images/I/61b6z2hGncL._AC_SL200_.jpg","B0DPN7QZ9R":"https://m.media-amazon.com/images/I/61H%2BHnVHvdL._AC_SL200_.jpg","B0G44V8NLC":"https://m.media-amazon.com/images/I/71WkjgSNpEL._AC_SL200_.jpg","B0CJJZL9XZ":"https://m.media-amazon.com/images/I/81niVEP9PHL._AC_SL200_.jpg","B0BMGYT38K":"https://m.media-amazon.com/images/I/71hYbAifNoL._AC_SL200_.jpg","B0GL8JV4ZZ":"https://m.media-amazon.com/images/I/718MbVLUKRL._AC_SL200_.jpg","B0FY3QKQ16":"https://m.media-amazon.com/images/I/71CeB7zCu0L._AC_SL200_.jpg","B002BTM03I":"https://m.media-amazon.com/images/I/71-FLh-9N-L._AC_SL200_.jpg","B005JT0C0A":"https://m.media-amazon.com/images/I/71v52-iq48L._AC_SL200_.jpg","B06XGNHD7B":"https://m.media-amazon.com/images/I/71U2Y2mK4gL._AC_SL200_.jpg","B088YTNZRM":"https://m.media-amazon.com/images/I/81g%2Bv8EFfeL._AC_SL200_.jpg","B00H4OACN0":"https://m.media-amazon.com/images/I/51j78iTq0QL._AC_SL200_.jpg","B0DNRMSBWX":"https://m.media-amazon.com/images/I/71Cl5Kkz86L._AC_SL200_.jpg","B0CJ4CXG52":"https://m.media-amazon.com/images/I/712YCYOz%2BpL._AC_SL200_.jpg","B0DHWN52PD":"https://m.media-amazon.com/images/I/71FLnE157SL._AC_SL200_.jpg","B08QSLVZ1N":"https://m.media-amazon.com/images/I/51tz3spTwyL._AC_SL200_.jpg","B0D94XH68G":"https://m.media-amazon.com/images/I/61vwBlA5TcL._AC_SL200_.jpg","B0CPN9WPKK":"https://m.media-amazon.com/images/I/51Wvp22tPuL._AC_SL200_.jpg","B0D9BX578B":"https://m.media-amazon.com/images/I/619eNawqOUL._AC_SL200_.jpg","B0BS53WX8J":"https://m.media-amazon.com/images/I/51Bc2BlppXL._AC_SL200_.jpg","B0BP9TBDC2":"https://m.media-amazon.com/images/I/61Xs1iPHj2L._AC_SL200_.jpg","B0CS4QQFQP":"https://m.media-amazon.com/images/I/61ksMPvNOiL._AC_SL200_.jpg","B000L0OG0E":"https://m.media-amazon.com/images/I/61I8n2-7zuL._AC_SL200_.jpg","B0FKCT3KTZ":"https://m.media-amazon.com/images/I/61%2BT8Zb77oL._AC_SL200_.jpg","B0DSGLJ55X":"https://m.media-amazon.com/images/I/71siTExZBdL._AC_SL200_.jpg","B07NJQVXD8":"https://m.media-amazon.com/images/I/71sJMMSa0DL._AC_SL200_.jpg","B07928934J":"https://m.media-amazon.com/images/I/61jM5K-a5mS._AC_SL200_.jpg","B0DPR4999N":"https://m.media-amazon.com/images/I/613HHm31bPL._AC_SL200_.jpg","B0F3DQQZLF":"https://m.media-amazon.com/images/I/51mSsa-P4OL._AC_SL200_.jpg","B0F3DYJ142":"https://m.media-amazon.com/images/I/51tt5YqgSKL._AC_SL200_.jpg","B0H8D6D6V5":"https://m.media-amazon.com/images/I/51cxBrt3%2BVL._AC_SL200_.jpg","B07ZQPWW3N":"https://m.media-amazon.com/images/I/51Y-uOZYjtL._AC_SL200_.jpg","B07SPH5B5Y":"https://m.media-amazon.com/images/I/512AckE4cZL._AC_SL200_.jpg","B0C4TNKZFG":"https://m.media-amazon.com/images/I/81iT6ednrlL._AC_SL200_.jpg","B07237NH19":"https://m.media-amazon.com/images/I/618LZsdhKEL._AC_SL200_.jpg","B0CYT7RJ54":"https://m.media-amazon.com/images/I/51Y9gzxZfpL._AC_SL200_.jpg","B095QX1FSR":"https://m.media-amazon.com/images/I/61POLvv99xS._AC_SL200_.jpg","B0BTPZMCSF":"https://m.media-amazon.com/images/I/61wSfVEADOL._AC_SL200_.jpg","B0F6234ZPG":"https://m.media-amazon.com/images/I/71ROhhgNuDL._AC_SL200_.jpg","B0FB311HC9":"https://m.media-amazon.com/images/I/71wuTvVcsEL._AC_SL200_.jpg","B09JGSX9SC":"https://m.media-amazon.com/images/I/51j07ANPfFL._AC_SL200_.jpg","B073SZXD2Q":"https://m.media-amazon.com/images/I/71o8emos9zL._AC_SL200_.jpg","B015N2NX3A":"https://m.media-amazon.com/images/I/61-gvX%2BsL9L._AC_SL200_.jpg","B0777137V2":"https://m.media-amazon.com/images/I/81BCt8tvT3L._AC_SL200_.jpg","B007H3WSRG":"https://m.media-amazon.com/images/I/61YN5O0eJIL._AC_SL200_.jpg","B0FFF14RMN":"https://m.media-amazon.com/images/I/71JkZMXUYbL._AC_SL200_.jpg","B0BXFQXQ1S":"https://m.media-amazon.com/images/I/51eBoaxJDHL._AC_SL200_.jpg","B0C93HJSNF":"https://m.media-amazon.com/images/I/51BdY4LBo1L._AC_SL200_.jpg","B0CQPGS5X9":"https://m.media-amazon.com/images/I/71uo7lakYvL._AC_SL200_.jpg","B0C53Q61WM":"https://m.media-amazon.com/images/I/8191x3RtnlL._AC_SL200_.jpg","B01GH5GM5S":"https://m.media-amazon.com/images/I/61RCVEMQGqL._AC_SL200_.jpg","B0785VSQRJ":"https://m.media-amazon.com/images/I/81ykvfr8j4L._AC_SL200_.jpg","B0DSGKKB6K":"https://m.media-amazon.com/images/I/61rjDXYUyBL._AC_SL200_.jpg"};
+// /THUMBS
 var BY = {}; P.forEach(function(p){ BY[p[4]] = p; });
 var S = season(), cfg = SEASONS[S] || SEASONS.winter;
 document.querySelector(".hero h1").innerHTML = cfg.h1;
 document.querySelector(".hero p").textContent = cfg.p;
-function gbp(n){ return "£" + n.toFixed(2); }
+function gbp(n){ return "£" + n.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function drawBundles(){
   var h = "", show = BUNDLES.filter(function(b){ return b[2].indexOf(S) >= 0 || b[2].indexOf("all") >= 0; });
   if (!show.length) return "";
@@ -231,7 +242,7 @@ function drawBundles(){
   show.forEach(function(b){
     var tot = 0, items = "";
     b[3].forEach(function(a){ var p = BY[a]; tot += p[5];
-      items += "<li><a rel='sponsored noopener' target='_blank' href='" + buyLink(a) + "'>" + esc(p[1]) + "</a><span>" + gbp(p[5]) + "</span></li>"; });
+      items += "<li><a href='" + pageLink(p[1]) + "'>" + esc(p[1]) + "</a><span>" + gbp(p[5]) + "</span></li>"; });
     h += "<article class='bundle'><h3>" + esc(b[0]) + "</h3><p>" + esc(b[1]) + "</p><ul>" + items + "</ul>" +
       "<div class='total'><span>Bundle total</span><strong>" + gbp(tot) + "</strong></div>" +
       "<a class='btn wide' rel='sponsored noopener' target='_blank' href='" + basketLink(b[3]) + "'>Add all " + b[3].length + " to Amazon basket" + ARROW + "</a></article>";
@@ -251,6 +262,7 @@ cats.forEach(function(c){
 });
 var IMG = {"Waterproofs & winter":["clothing","A folded polo, cap and waterproof jacket"],"Balls":["balls","Golf balls, tees and a pitch mark tool on green felt"],"Tees & accessories":["tees","Wooden tees, a ball marker and a pitch mark tool"],"Drivers & woods":["drivers","A driver head beside a teed-up ball"],"Irons & wedges":["irons","A row of forged iron heads"],"Putters":["putters","A blade putter beside a ball on a putting green"],"Bags":["bags","A green leather stand bag in a locker room"],"Trolleys":["trolleys","An electric trolley carrying a golf bag by the course"],"GPS & rangefinders":["gps","A laser rangefinder and a golf watch"],"Training aids":["training","Alignment sticks and a putting mat at home"],"Shoes & gloves":["shoes","White golf shoes and a glove on a bench"],"Clothing":["clothing","A folded polo, cap and waterproof jacket"]};
 var ARROW = "<svg viewBox='0 0 14 14' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 10l6-6M5 4h5v5'/></svg>";
+var CHEV = "<svg viewBox='0 0 14 14' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 3l4 4-4 4'/></svg>";
 function draw(){
   var term = q.value.trim().toLowerCase(), groups = {}, order = [];
   P.forEach(function(p){
@@ -264,12 +276,12 @@ function draw(){
   order.sort(function(x,y){return cats.indexOf(x)-cats.indexOf(y)});
   var h = (cur === "All" && !term) ? drawBundles() : "";
   order.forEach(function(c){
-    h += "<section><h2>" + esc(c) + " <small>" + groups[c].length + "</small></h2>" + (IMG[c] ? "<img class='shot' src='assets/img/" + IMG[c][0] + ".webp' alt='" + esc(IMG[c][1]) + "' width='1376' height='768' loading='lazy' decoding='async'>" : "") + "<ul class='rows'>";
+    h += "<section id='" + slug(c) + "'><h2>" + esc(c) + " <small>" + groups[c].length + "</small></h2>" + (IMG[c] ? "<img class='shot' src='assets/img/" + IMG[c][0] + ".webp' alt='" + esc(IMG[c][1]) + "' width='1376' height='768' loading='lazy' decoding='async'>" : "") + "<ul class='rows'>";
     groups[c].forEach(function(p){
-      h += "<li class='row'><h3>" + esc(p[1]) +
+      h += "<li class='row'>" + (THUMB[p[4]] ? "<img class='th' src='" + THUMB[p[4]] + "' alt='' width='64' height='64' loading='lazy' decoding='async'>" : "<span class='th' aria-hidden='true'></span>") + "<h3><a class='name' href='" + pageLink(p[1]) + "'>" + esc(p[1]) + "</a>" +
         (p[3] === "p" ? " <span class='tag p'>Premium</span>" : " <span class='tag'>Best seller</span>") + "</h3>" +
         "<p>" + esc(p[2]) + "</p>" +
-        "<a class='btn' rel='sponsored noopener' target='_blank' href='" + buyLink(p[4]) + "' aria-label='See price for " + esc(p[1]) + " (opens Amazon UK)'>See price" + ARROW + "</a></li>";
+        "<span class='btn' aria-hidden='true'>" + gbp(p[5]) + CHEV + "</span></li>";
     });
     h += "</ul></section>";
   });
@@ -279,6 +291,7 @@ function draw(){
 document.getElementById("reset").onclick = function(){ q.value = ""; chips.firstChild.click(); q.focus(); };
 q.addEventListener("input", draw);
 draw();
+if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) requestAnimationFrame(function(){ t.scrollIntoView({behavior:"instant"}); }); }
 </script>
 </body>
 </html>
