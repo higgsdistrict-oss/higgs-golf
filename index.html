@@ -84,6 +84,7 @@ footer strong{color:var(--cream);font-weight:600}
 @media (hover:hover){.row:hover .name{text-decoration:underline;text-decoration-color:var(--gold)}.row:hover .btn{background:var(--green2)}.btn:hover{background:var(--green2)}.btn:hover svg{transform:translate(2px,-2px)}.chip:hover{border-color:var(--green2)}#none button:hover{background:var(--green);color:var(--cream)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<script data-goatcounter="https://higgsgolf.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <a class="skip" href="#list">Skip to the gear</a>
@@ -245,7 +246,7 @@ function drawBundles(){
       items += "<li><a href='" + pageLink(p[1]) + "'>" + esc(p[1]) + "</a><span>" + gbp(p[5]) + "</span></li>"; });
     h += "<article class='bundle'><h3>" + esc(b[0]) + "</h3><p>" + esc(b[1]) + "</p><ul>" + items + "</ul>" +
       "<div class='total'><span>Bundle total</span><strong>" + gbp(tot) + "</strong></div>" +
-      "<a class='btn wide' rel='sponsored noopener' target='_blank' href='" + basketLink(b[3]) + "'>Add all " + b[3].length + " to Amazon basket" + ARROW + "</a></article>";
+      "<a class='btn wide' rel='sponsored noopener' target='_blank' data-goatcounter-click='basket-bundle-" + slug(b[0]) + "' href='" + basketLink(b[3]) + "'>Add all " + b[3].length + " to Amazon basket" + ARROW + "</a></article>";
   });
   return h + "</div><p class='note'>Guide prices from Amazon UK on " + PRICES_CHECKED + ". Amazon shows today's price in your basket.</p></section>";
 }
